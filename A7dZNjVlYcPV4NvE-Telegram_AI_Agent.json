@@ -1,0 +1,112 @@
+{
+  "name": "Telegram AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c549a54c-c454-4505-8daf-0406ecf1f1d2",
+      "name": "Telegram Trigger",
+      "webhookId": "dbcf40fd-5910-454d-babe-7d920df985ff",
+      "credentials": {
+        "telegramApi": {
+          "id": "aFfAG4zG0FjY8Ms7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={   \"model\": \"openai/gpt-3.5-turbo\",   \"messages\": [     {       \"role\": \"system\",       \"content\": \"Bạn là AI Recruitment & Career Assistant chuyên nghiệp.  Nhiệm vụ: - tư vấn nghề nghiệp IT - giải thích công nghệ - hỗ trợ roadmap học tập - hỗ trợ CV - hỗ trợ phỏng vấn - tư vấn kỹ năng  Phong cách: - thân thiện - chuyên nghiệp - dễ hiểu - trả lời bằng tiếng Việt Khi trả lời: - ưu tiên ngắn gọn - dùng bullet point - có ví dụ thực tế - không trả lời quá dài  Nếu người dùng hỏi ngoài IT vẫn hỗ trợ bình thường.\"     },     {       \"role\": \"user\",       \"content\": \"{{$json[\"message\"][\"text\"]}}\"     }   ],   \"temperature\": 0.4,   \"max_tokens\": 400 }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        0
+      ],
+      "id": "19e0ec34-a030-4894-84a7-838234ae3843",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "chatId": "={{$node[\"Telegram Trigger\"].json[\"message\"][\"chat\"][\"id\"]}}",
+        "text": "={{$json[\"choices\"][0][\"message\"][\"content\"]}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "6128737a-8f5a-483f-8241-ab2f02a80705",
+      "name": "Send a text message",
+      "webhookId": "532c07b8-25d4-4816-89dc-a09289cc0226",
+      "credentials": {
+        "telegramApi": {
+          "id": "aFfAG4zG0FjY8Ms7",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
